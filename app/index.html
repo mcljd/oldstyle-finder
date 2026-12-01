@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oldstyle Finder</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oldstyle">
+<meta name="theme-color" content="#0f5132">
+<style>
+:root { --bg:#f4f2ec; --card:#fff; --ink:#1c1b18; --muted:#6b675e; --line:#dedacf; --green:#0f5132; --gold:#b7791f; --chip:#e9e5da; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#141614; --card:#1e211e; --ink:#eceae4; --muted:#9a968b; --line:#30342f; --green:#57b98a; --gold:#e0a84a; --chip:#2a2e2a; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust:100%; }
+header { padding: calc(14px + env(safe-area-inset-top)) 16px 10px; max-width: 1000px; margin: 0 auto; }
+h1 { margin:0; font-size: 22px; letter-spacing:-.01em; }
+#updated { color:var(--muted); font-size:13px; margin-top:2px; }
+main { max-width:1000px; margin:0 auto; padding: 0 16px 40px; }
+.tabs { display:flex; gap:6px; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:2; }
+.tabs button { flex:1; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:9px 4px; font:inherit; font-size:14px; cursor:pointer; }
+.tabs button[aria-pressed=true] { background:var(--green); border-color:var(--green); color:#fff; font-weight:600; }
+@media (prefers-color-scheme: dark) { .tabs button[aria-pressed=true] { color:#0c1a13; } }
+.tabs small { display:block; font-size:12px; opacity:.8; font-weight:400; }
+.bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin: 4px 0 12px; font-size:14px; color:var(--muted); }
+select { font:inherit; font-size:14px; padding:6px 8px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+.hint { font-size:14px; color:var(--muted); margin: 0 0 12px; }
+#grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:12px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+.card a.pic { display:block; aspect-ratio: 4/3; background:var(--chip); }
+.card img { width:100%; height:100%; object-fit:cover; display:block; }
+.body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:6px; flex:1; }
+.title { font-weight:600; font-size:15px; color:var(--ink); text-decoration:none; }
+.price { font-size:18px; font-weight:700; }
+.meta { display:flex; flex-wrap:wrap; gap:6px; font-size:12px; }
+.chip { background:var(--chip); border-radius:999px; padding:2px 8px; color:var(--muted); }
+.chip.new { background:var(--gold); color:#fff; font-weight:700; }
+.row { display:flex; gap:8px; margin-top:auto; padding-top:6px; }
+.row a, .row button { flex:1; text-align:center; border-radius:9px; padding:9px 6px; font:inherit; font-size:14px; cursor:pointer; text-decoration:none; }
+.row a { background:var(--green); color:#fff; font-weight:600; border:1px solid var(--green); }
+@media (prefers-color-scheme: dark) { .row a { color:#0c1a13; } }
+.row button { flex:0 0 auto; background:none; border:1px solid var(--line); color:var(--muted); padding:9px 12px; }
+.card.hidden-item { opacity:.5; }
+.empty { background:var(--card); border:1px dashed var(--line); border-radius:14px; padding:28px 18px; text-align:center; color:var(--muted); }
+h2 { font-size:16px; margin:32px 0 4px; }
+.else { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin-top:10px; }
+.else a { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; color:var(--ink); text-decoration:none; font-size:14px; }
+.else a small { display:block; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Oldstyle Finder</h1>
+  <div id="updated">Loading…</div>
+</header>
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div class="bar">
+    <label>Where <select id="country"></select></label>
+    <label><input type="checkbox" id="showHidden"> Show hidden</label>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div id="grid"></div>
+
+  <h2>Check the sites we can't scan</h2>
+  <p class="hint">These don't allow automated searching, so open them yourself now and then. Save the search on each one to get its own alerts.</p>
+  <div class="else">
+    <a href="https://www.kijiji.ca/b-canada/cooper-helmet/k0l0" target="_blank" rel="noopener">Kijiji<small>Canada</small></a>
+    <a href="https://www.facebook.com/marketplace/search/?query=cooper%20hockey%20helmet" target="_blank" rel="noopener">Facebook Marketplace<small>your area</small></a>
+    <a href="https://www.donedeal.ie/all?words=cooper+helmet" target="_blank" rel="noopener">DoneDeal<small>Ireland</small></a>
+    <a href="https://www.adverts.ie/for-sale/q_cooper+helmet/" target="_blank" rel="noopener">Adverts.ie<small>Ireland</small></a>
+    <a href="https://sidelineswap.com/search?q=cooper%20sk100" target="_blank" rel="noopener">SidelineSwap<small>US / Canada</small></a>
+  </div>
+</main>
+<script>
+const TABS = [
+  ["match", "SK100", "named in title", "The seller's title says SK100."],
+  ["possible", "Maybe", "check the photos", "Cooper helmets with no model in the title, and old hockey helmets in Canada with no brand given. Check the photos: this is where the bargains turn up."],
+  ["other", "Other", "different model", "The title names a different Cooper model. Here in case the seller got it wrong."],
+];
+const COUNTRIES = {CA:"Canada", US:"USA", IE:"Ireland", GB:"UK", AU:"Australia", DE:"Germany", FR:"France", CH:"Switzerland", AT:"Austria", IT:"Italy", SE:"Sweden", FI:"Finland"};
+const SHOW_DAYS = 3, NEW_DAYS = 2;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const safe = u => typeof u === "string" && u.startsWith("https://") ? u : null;
+const daysAgo = d => Math.floor((Date.now() - Date.parse(d + "T00:00:00Z")) / 864e5);
+const ago = d => { const n = daysAgo(d); return n <= 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"; };
+
+let items = [], tab = "match";
+let hidden = new Set();
+try { hidden = new Set(JSON.parse(localStorage.getItem("hidden") || "[]")); } catch (e) {}
+const saveHidden = () => { try { localStorage.setItem("hidden", JSON.stringify([...hidden])); } catch (e) {} };
+
+function visible(tier) {
+  const c = $("country").value, all = $("showHidden").checked;
+  return items.filter(i => i.tier === tier && (!c || i.country === c) && (all || !hidden.has(i.id)));
+}
+
+function render() {
+  $("tabs").replaceChildren(...TABS.map(([key, name, sub]) => {
+    const b = el("button", null, `${name} (${visible(key).length})`);
+    b.append(el("small", null, sub));
+    b.setAttribute("aria-pressed", key === tab);
+    b.onclick = () => { tab = key; render(); };
+    return b;
+  }));
+  $("hint").textContent = TABS.find(t => t[0] === tab)[3];
+  const list = visible(tab).sort((a, b) => b.first_seen.localeCompare(a.first_seen) || b.id.localeCompare(a.id));
+  if (!list.length) {
+    $("grid").replaceChildren();
+    $("grid").after($("empty") || Object.assign(el("div", "empty", "Nothing listed right now. You'll get an email when something turns up."), {id: "empty"}));
+    return;
+  }
+  if ($("empty")) $("empty").remove();
+  $("grid").replaceChildren(...list.map(card));
+}
+
+function card(i) {
+  const c = el("div", "card" + (hidden.has(i.id) ? " hidden-item" : ""));
+  const url = safe(i.url) || "#";
+  const pic = el("a", "pic"); pic.href = url; pic.target = "_blank"; pic.rel = "noopener";
+  if (safe(i.image)) { const img = el("img"); img.src = i.image; img.alt = ""; img.loading = "lazy"; pic.append(img); }
+  const body = el("div", "body");
+  const title = el("a", "title", i.title); title.href = url; title.target = "_blank"; title.rel = "noopener";
+  const meta = el("div", "meta");
+  if (daysAgo(i.first_seen) < NEW_DAYS) meta.append(el("span", "chip new", "NEW"));
+  meta.append(el("span", "chip", COUNTRIES[i.country] || i.country || "Location unknown"),
+              el("span", "chip", i.kind === "auction" ? "Auction" : "Buy now"),
+              el("span", "chip", "Found " + ago(i.first_seen)));
+  if (i.condition) meta.append(el("span", "chip", i.condition));
+  const row = el("div", "row");
+  const open = el("a", null, "View on eBay"); open.href = url; open.target = "_blank"; open.rel = "noopener";
+  const hide = el("button", null, hidden.has(i.id) ? "Unhide" : "Hide");
+  hide.onclick = () => { hidden.has(i.id) ? hidden.delete(i.id) : hidden.add(i.id); saveHidden(); render(); };
+  row.append(open, hide);
+  body.append(title, el("div", "price", i.price ? `${i.price} ${i.currency || ""}` : "Price not shown"), meta, row);
+  c.append(pic, body);
+  return c;
+}
+
+async function load() {
+  let state, meta = {};
+  try {
+    state = await (await fetch("listings.json", {cache: "no-store"})).json();
+    try { meta = await (await fetch("meta.json", {cache: "no-store"})).json(); } catch (e) {}
+  } catch (e) {
+    $("updated").textContent = "No scan results yet. The scanner hasn't completed its first run.";
+    render();
+    return;
+  }
+  items = Object.values(state).filter(i => daysAgo(i.last_seen) <= SHOW_DAYS);
+  const when = meta.updated ? new Date(meta.updated) : null;
+  $("updated").textContent = when
+    ? "Last new result " + when.toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) + " · eBay is checked every hour"
+    : "eBay is checked every hour";
+  const codes = [...new Set(items.map(i => i.country).filter(Boolean))]
+    .sort((a, b) => (b === "CA") - (a === "CA") || (COUNTRIES[a] || a).localeCompare(COUNTRIES[b] || b));
+  $("country").replaceChildren(new Option("Anywhere", ""), ...codes.map(c => new Option(COUNTRIES[c] || c, c)));
+  if (!visible("match").length && visible("possible").length) tab = "possible";
+  render();
+}
+$("country").onchange = render;
+$("showHidden").onchange = render;
+load();
+</script>
+</body>
+</html>

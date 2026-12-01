@@ -1,0 +1,111 @@
+name: scan
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # hourly; GitHub only runs schedules from the default branch
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/scan.yml']
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ALERT_QUEUE: ${{ runner.temp }}/alerts.json
+    outputs:
+      publish: ${{ steps.pages.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Until the eBay keys are added there is nothing to scan, but the app can still be published.
+      - name: Are the eBay keys set?
+        id: keys
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: |
+          if [ -n "$EBAY_CLIENT_ID" ] && [ -n "$EBAY_CLIENT_SECRET" ]; then
+            echo "set=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::NOT SCANNING: the secrets EBAY_CLIENT_ID and EBAY_CLIENT_SECRET are missing. See README, Setup."
+          fi
+
+      - name: Search
+        if: steps.keys.outputs.set == 'true'
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: python3 -m finder scan
+
+      # Save what was seen before alerting, so a failed push can never cause repeat alerts.
+      - name: Save state
+        id: save
+        if: steps.keys.outputs.set == 'true'
+        run: |
+          git add data/listings.json FINDS.md
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update finds"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Alert
+        if: steps.keys.outputs.set == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 -m finder notify
+
+      # Republish the app when the finds changed (or on any manual run), and only
+      # if GitHub Pages has been switched on for this repo.
+      - name: Should the app be republished?
+        id: pages
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ steps.save.outputs.changed }}" != "true" ] && [ "${{ github.event_name }}" = "schedule" ]; then exit 0; fi
+          if gh api "repos/${{ github.repository }}/pages" >/dev/null 2>&1; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::GitHub Pages is not enabled, so the app was not published. See README."
+          fi
+
+  publish:
+    needs: scan
+    if: always() && needs.scan.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # the commit the scan job just pushed
+      - name: Build site
+        run: |
+          mkdir _site
+          cp app/* _site/
+          if [ -f data/listings.json ]; then   # absent until the first successful scan
+            cp data/listings.json _site/
+            printf '{"updated": "%s"}\n' "$(git log -1 --format=%cI -- data/listings.json)" > _site/meta.json
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
