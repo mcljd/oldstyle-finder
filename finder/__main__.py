@@ -19,11 +19,12 @@ def collect(config, token, search=None):
     found, log, failed = {}, [], 0
     for s in config["searches"]:
         for market in s["markets"]:
+            where = market + (f" (in {s['located']})" if s.get("located") else "")
             try:
-                items = search(token, s["q"], market, config["results_per_search"])
+                items = search(token, s["q"], market, config["results_per_search"], s.get("located"))
             except Exception as e:  # one bad search must not sink the run
                 failed += 1
-                log.append(f"FAILED {market} {s['q']!r}: {e}")
+                log.append(f"FAILED {where} {s['q']!r}: {e}")
                 continue
             kept = 0
             for item in items:
@@ -31,7 +32,7 @@ def collect(config, token, search=None):
                 if tier:
                     kept += 1
                     found.setdefault(item["id"], dict(item, tier=tier))
-            log.append(f"ok {market} {s['q']!r}: {len(items)} results, {kept} relevant")
+            log.append(f"ok {where} {s['q']!r}: {len(items)} results, {kept} relevant")
     return found, log, failed
 
 

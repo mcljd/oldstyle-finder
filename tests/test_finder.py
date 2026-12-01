@@ -19,6 +19,11 @@ class Classify(unittest.TestCase):
             "Old Cooper hockey helmet, garage find": POSSIBLE,
             "Casque de hockey Cooper vintage": POSSIBLE,
             "Old style hurling helmet": POSSIBLE,
+            "Vintage hockey helmet white 1970s": POSSIBLE,
+            "Vieux casque de hockey": POSSIBLE,
+            "Vintage CCM hockey helmet": None,
+            "Vintage Jofa 235 hockey helmet Gretzky": None,
+            "Hockey helmet senior medium": None,
             "Cooper SK2000 S Red & Blue Vintage Hockey Helmet": OTHER,
             "Cooper SK600 helmet": OTHER,
             "Cooper SK1000 helmet": OTHER,
@@ -53,10 +58,13 @@ class Ebay(unittest.TestCase):
         self.assertEqual(ebay.get_token("id", "secret", fetch), "T")
         self.assertEqual(calls[0][1]["Authorization"], "Basic aWQ6c2VjcmV0")
         self.assertIn(b"grant_type=client_credentials", calls[0][2])
-        got = ebay.search("T", "cooper sk100", "EBAY_CA", 50, fetch)
+        got = ebay.search("T", "cooper sk100", "EBAY_CA", 50, None, fetch)
         self.assertIn("q=cooper+sk100", calls[1][0])
         self.assertIn("sort=newlyListed", calls[1][0])
         self.assertEqual(calls[1][1]["X-EBAY-C-MARKETPLACE-ID"], "EBAY_CA")
+        self.assertNotIn("filter=", calls[1][0])
+        ebay.search("T", "cooper helmet", "EBAY_CA", 50, "CA", fetch)
+        self.assertIn("filter=itemLocationCountry%3ACA", calls[2][0])
         self.assertEqual(got[0]["id"], "ebay:1")
         self.assertEqual(got[0]["url"], "https://www.ebay.ca/itm/1")
         self.assertEqual((got[0]["price"], got[0]["currency"], got[0]["country"]), ("80.00", "CAD", "CA"))
@@ -83,7 +91,7 @@ class Store(unittest.TestCase):
 
 class EndToEnd(unittest.TestCase):
     def run_scan(self, results):
-        def search(token, q, market, limit):
+        def search(token, q, market, limit, located=None):
             if market == "EBAY_FR":
                 raise RuntimeError("HTTP 500")
             return [ebay.normalise(r, market) for r in results]

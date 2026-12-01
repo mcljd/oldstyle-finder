@@ -38,10 +38,15 @@ def get_token(client_id, client_secret, fetch=http_json):
     return out["access_token"]
 
 
-def search(token, query, market, limit=50, fetch=http_json):
-    """Newest listings for `query` on one eBay marketplace, as normalised dicts."""
-    url = SEARCH_URL + "?" + urllib.parse.urlencode(
-        {"q": query, "limit": limit, "sort": "newlyListed"})
+def search(token, query, market, limit=50, located=None, fetch=http_json):
+    """Newest listings for `query` on one eBay marketplace, as normalised dicts.
+
+    `located` is a two-letter country code: only items physically there are returned.
+    """
+    params = {"q": query, "limit": limit, "sort": "newlyListed"}
+    if located:
+        params["filter"] = "itemLocationCountry:" + located
+    url = SEARCH_URL + "?" + urllib.parse.urlencode(params)
     out = fetch(url, {"Authorization": "Bearer " + token,
                       "X-EBAY-C-MARKETPLACE-ID": market})
     return [normalise(i, market) for i in out.get("itemSummaries", [])]
