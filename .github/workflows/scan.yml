@@ -29,7 +29,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Until the eBay keys are added there is nothing to scan, but the app can still be published.
+      - name: Are the eBay keys set?
+        id: keys
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: |
+          if [ -n "$EBAY_CLIENT_ID" ] && [ -n "$EBAY_CLIENT_SECRET" ]; then
+            echo "set=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::NOT SCANNING: the secrets EBAY_CLIENT_ID and EBAY_CLIENT_SECRET are missing. See README, Setup."
+          fi
+
       - name: Search
+        if: steps.keys.outputs.set == 'true'
         env:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
@@ -38,6 +52,7 @@ jobs:
       # Save what was seen before alerting, so a failed push can never cause repeat alerts.
       - name: Save state
         id: save
+        if: steps.keys.outputs.set == 'true'
         run: |
           git add data/listings.json FINDS.md
           if git diff --cached --quiet; then exit 0; fi
@@ -48,6 +63,7 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Alert
+        if: steps.keys.outputs.set == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
@@ -57,6 +73,7 @@ jobs:
       # if GitHub Pages has been switched on for this repo.
       - name: Should the app be republished?
         id: pages
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -69,7 +86,7 @@ jobs:
 
   publish:
     needs: scan
-    if: needs.scan.outputs.publish == 'true'
+    if: always() && needs.scan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment:
@@ -83,8 +100,10 @@ jobs:
         run: |
           mkdir _site
           cp app/* _site/
-          cp data/listings.json _site/
-          printf '{"updated": "%s"}\n' "$(git log -1 --format=%cI -- data/listings.json)" > _site/meta.json
+          if [ -f data/listings.json ]; then   # absent until the first successful scan
+            cp data/listings.json _site/
+            printf '{"updated": "%s"}\n' "$(git log -1 --format=%cI -- data/listings.json)" > _site/meta.json
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

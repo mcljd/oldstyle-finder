@@ -52,8 +52,10 @@ hiding a listing on yours does not hide it for anyone else.
 Optional phone push: install the [ntfy](https://ntfy.sh) app, subscribe to a hard-to-guess
 topic name, and add it as the secret `NTFY_TOPIC`.
 
-If the keys are missing or every search fails, the run fails and GitHub emails you. A scanner
-that quietly finds nothing looks the same as a quiet market, so failures are loud on purpose.
+If every search fails, the run fails and GitHub emails you. A scanner that quietly finds
+nothing looks the same as a quiet market, so failures are loud on purpose. The one exception
+is before the eBay keys are added: runs then pass with a "NOT SCANNING" warning, so the app
+can be published first, and the app says "No scan results yet".
 
 ## What this does not cover
 
