@@ -1,0 +1,45 @@
+name: scan
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # hourly; GitHub only runs schedules from the default branch
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ALERT_QUEUE: ${{ runner.temp }}/alerts.json
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Search
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: python3 -m finder scan
+
+      # Save what was seen before alerting, so a failed push can never cause repeat alerts.
+      - name: Save state
+        run: |
+          git add data/listings.json FINDS.md
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update finds"
+          git push
+
+      - name: Alert
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 -m finder notify
