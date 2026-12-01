@@ -22,8 +22,6 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      ALERT_QUEUE: ${{ runner.temp }}/alerts.json
     outputs:
       publish: ${{ steps.pages.outputs.publish }}
     steps:
@@ -47,7 +45,7 @@ jobs:
         env:
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
-        run: python3 -m finder scan
+        run: ALERT_QUEUE="$RUNNER_TEMP/alerts.json" python3 -m finder scan
 
       # Save what was seen before alerting, so a failed push can never cause repeat alerts.
       - name: Save state
@@ -67,7 +65,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python3 -m finder notify
+        run: ALERT_QUEUE="$RUNNER_TEMP/alerts.json" python3 -m finder notify
 
       # Republish the app when the finds changed (or on any manual run), and only
       # if GitHub Pages has been switched on for this repo.
