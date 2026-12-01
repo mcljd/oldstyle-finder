@@ -5,7 +5,8 @@ Watches eBay worldwide for old-style Cooper SK100 helmets and tells you when a n
 Every hour a GitHub Actions job searches ten eBay marketplaces (Canada, US, Ireland, UK,
 Australia, Germany, France, Switzerland, Austria, Italy) through eBay's official Browse API,
 newest listings first. Anything it has not seen before becomes a GitHub issue with photos,
-which GitHub emails to you. [FINDS.md](FINDS.md) always holds the current list.
+which GitHub emails to you. The current list is shown in a small web app (photos, prices,
+filters, a Hide button) that you can add to your phone's home screen, and in [FINDS.md](FINDS.md).
 
 Listings are sorted by title into three groups:
 
@@ -27,6 +28,22 @@ Listings are sorted by title into three groups:
 4. **Run it once by hand**: *Actions → scan → Run workflow*. The first run opens one issue
    summarising everything currently listed; after that you only hear about new listings.
 5. Make sure you are *watching* the repo (top right, *Watch → All activity*) so issues reach your inbox.
+
+### The app
+
+The app is a web page published with GitHub Pages. On a free GitHub account Pages only works
+for **public** repos, so either make this repo public (*Settings → General → Danger Zone →
+Change visibility*; nothing in it is secret, the keys stay hidden, and Actions minutes become
+unlimited) or upgrade to GitHub Pro. Either way the app's address is public: anyone with the
+link can see the listings, which are public eBay listings anyway.
+
+1. *Settings → Pages → Build and deployment → Source*: choose **GitHub Actions**.
+2. *Actions → scan → Run workflow*.
+3. Open `https://mcljd.github.io/oldstyle-finder/` and share that link with whoever is hunting
+   with you. On iPhone: Share → *Add to Home Screen*. On Android: menu → *Add to Home screen*.
+
+The app updates whenever the scanner finds a change. *Hide* is remembered per phone, so
+hiding a listing on yours does not hide it for anyone else.
 
 Optional phone push: install the [ntfy](https://ntfy.sh) app, subscribe to a hard-to-guess
 topic name, and add it as the secret `NTFY_TOPIC`.
@@ -50,6 +67,7 @@ a Canadian garage find:
 ## Tuning
 
 - Searches and marketplaces: `config.json`.
+- The app: `app/index.html` (one file, no build step).
 - What counts as a match: `finder/classify.py`, with examples in `tests/test_finder.py`.
 - Run the tests: `python3 -m unittest discover -s tests`
 
