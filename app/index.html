@@ -47,6 +47,7 @@ select { font:inherit; font-size:14px; padding:6px 8px; border-radius:8px; borde
 .card.hidden-item { opacity:.5; }
 .empty { background:var(--card); border:1px dashed var(--line); border-radius:14px; padding:28px 18px; text-align:center; color:var(--muted); }
 h2 { font-size:16px; margin:32px 0 4px; }
+h3 { font-size:13px; margin:18px 0 0; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
 .else { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin-top:10px; }
 .else a { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; color:var(--ink); text-decoration:none; font-size:14px; }
 .else a small { display:block; color:var(--muted); font-size:12px; }
@@ -66,17 +67,52 @@ h2 { font-size:16px; margin:32px 0 4px; }
   <p class="hint" id="hint"></p>
   <div id="grid"></div>
 
-  <h2>Check the sites we can't scan</h2>
-  <p class="hint">These don't allow automated searching, so open them yourself now and then. Save the search on each one to get its own alerts.</p>
+  <h2>Search the rest of the world</h2>
+  <p class="hint">These sites don't allow automated searching, so each button opens the right search for you to look through. Save the search on any site you check often, so it sends you its own alerts.</p>
+  <h3>Ireland and UK</h3>
   <div class="else">
-    <a href="https://www.kijiji.ca/b-canada/cooper-helmet/k0l0" target="_blank" rel="noopener">Kijiji<small>Canada</small></a>
-    <a href="https://www.facebook.com/marketplace/search/?query=cooper%20hockey%20helmet" target="_blank" rel="noopener">Facebook Marketplace<small>your area</small></a>
-    <a href="https://www.donedeal.ie/all?words=cooper+helmet" target="_blank" rel="noopener">DoneDeal<small>Ireland</small></a>
-    <a href="https://www.adverts.ie/for-sale/q_cooper+helmet/" target="_blank" rel="noopener">Adverts.ie<small>Ireland</small></a>
-    <a href="https://sidelineswap.com/search?q=cooper%20sk100" target="_blank" rel="noopener">SidelineSwap<small>US / Canada</small></a>
-    <a href="https://www.vinted.co.uk/catalog?search_text=cooper%20sk100" target="_blank" rel="noopener">Vinted<small>UK / Ireland</small></a>
-    <a href="https://www.etsy.com/search?q=vintage%20cooper%20hockey%20helmet" target="_blank" rel="noopener">Etsy<small>worldwide</small></a>
-    <a href="https://www.mercari.com/search/?keyword=cooper%20hockey%20helmet" target="_blank" rel="noopener">Mercari<small>USA</small></a>
+    <a href="https://www.adverts.ie/results/oldstyle+cooper" target="_blank" rel="noopener">Adverts.ie<small>oldstyle cooper</small></a>
+    <a href="https://www.adverts.ie/results/cooper+helmets" target="_blank" rel="noopener">Adverts.ie<small>cooper helmets</small></a>
+    <a href="https://www.vinted.ie/catalog/4571-hurling-and-camogie-helmets/brand/255432-cooper" target="_blank" rel="noopener">Vinted Ireland<small>Cooper hurling helmets</small></a>
+    <a href="https://www.vinted.co.uk/catalog?search_text=cooper%20sk100" target="_blank" rel="noopener">Vinted UK<small>cooper sk100</small></a>
+    <a href="https://www.donedeal.ie/all?words=cooper+helmet" target="_blank" rel="noopener">DoneDeal<small>cooper helmet</small></a>
+    <a href="https://www.ebay.ie/sch/i.html?_nkw=cooper+sk100&amp;_sop=10" target="_blank" rel="noopener">eBay Ireland<small>cooper sk100</small></a>
+    <a href="https://www.ebay.co.uk/sch/i.html?_nkw=cooper+sk100&amp;_sop=10" target="_blank" rel="noopener">eBay UK<small>cooper sk100</small></a>
+    <a href="https://www.facebook.com/marketplace/search/?query=cooper%20helmet" target="_blank" rel="noopener">Facebook Marketplace<small>cooper helmet</small></a>
+  </div>
+  <h3>Canada</h3>
+  <div class="else">
+    <a href="https://www.kijiji.ca/b-hockey/canada/cooper-helmet/k0c659l0" target="_blank" rel="noopener">Kijiji<small>cooper helmet, hockey</small></a>
+    <a href="https://www.kijiji.ca/b-canada/vintage-hockey-helmet/k0l0" target="_blank" rel="noopener">Kijiji<small>vintage hockey helmet</small></a>
+    <a href="https://www.kijiji.ca/b-quebec/casque-cooper/k0l9001" target="_blank" rel="noopener">Kijiji<small>casque cooper (Quebec)</small></a>
+    <a href="https://www.ebay.ca/sch/i.html?_nkw=cooper+sk+100+helmet&amp;_sop=10" target="_blank" rel="noopener">eBay Canada<small>cooper sk 100, newest</small></a>
+    <a href="https://www.ebay.ca/sch/i.html?_nkw=vintage+cooper+helmet&amp;_sop=10" target="_blank" rel="noopener">eBay Canada<small>vintage cooper helmet</small></a>
+    <a href="https://www.facebook.com/marketplace/search/?query=vintage%20hockey%20helmet" target="_blank" rel="noopener">Facebook Marketplace<small>vintage hockey helmet</small></a>
+  </div>
+  <h3>USA</h3>
+  <div class="else">
+    <a href="https://sidelineswap.com/search?q=cooper%20sk%20100" target="_blank" rel="noopener">SidelineSwap<small>cooper sk 100</small></a>
+    <a href="https://www.ebay.com/sch/i.html?_nkw=cooper+sk100&amp;_sop=10" target="_blank" rel="noopener">eBay US<small>cooper sk100, newest</small></a>
+    <a href="https://www.ebay.com/sch/i.html?_nkw=hobie+cooper+helmet&amp;_sop=10" target="_blank" rel="noopener">eBay US<small>Hobie Cooper skateboard helmet</small></a>
+    <a href="https://www.etsy.com/search?q=vintage%20cooper%20hockey%20helmet" target="_blank" rel="noopener">Etsy<small>vintage cooper hockey helmet</small></a>
+    <a href="https://www.mercari.com/search/?keyword=cooper%20hockey%20helmet" target="_blank" rel="noopener">Mercari<small>cooper hockey helmet</small></a>
+  </div>
+  <h3>Europe</h3>
+  <div class="else">
+    <a href="https://www.kleinanzeigen.de/s-cooper-helm-eishockey/k0" target="_blank" rel="noopener">Kleinanzeigen<small>Germany</small></a>
+    <a href="https://www.ricardo.ch/de/s/cooper%20helm" target="_blank" rel="noopener">Ricardo<small>Switzerland</small></a>
+    <a href="https://www.tradera.com/search?q=cooper%20hj%C3%A4lm" target="_blank" rel="noopener">Tradera<small>Sweden</small></a>
+    <a href="https://www.tori.fi/recommerce/forsale/search?q=cooper%20kyp%C3%A4r%C3%A4" target="_blank" rel="noopener">Tori<small>Finland</small></a>
+    <a href="https://www.finn.no/recommerce/forsale/search?q=cooper%20hjelm" target="_blank" rel="noopener">Finn<small>Norway</small></a>
+    <a href="https://www.marktplaats.nl/q/cooper+helm/" target="_blank" rel="noopener">Marktplaats<small>Netherlands</small></a>
+    <a href="https://www.leboncoin.fr/recherche?text=casque%20cooper%20hockey" target="_blank" rel="noopener">Leboncoin<small>France</small></a>
+  </div>
+  <h3>Rest of the world</h3>
+  <div class="else">
+    <a href="https://auctions.yahoo.co.jp/search/search?p=cooper+sk100" target="_blank" rel="noopener">Yahoo Auctions<small>Japan</small></a>
+    <a href="https://jp.mercari.com/search?keyword=cooper%20sk100" target="_blank" rel="noopener">Mercari Japan<small>Japan</small></a>
+    <a href="https://www.gumtree.com.au/s-cooper+helmet/k0" target="_blank" rel="noopener">Gumtree<small>Australia</small></a>
+    <a href="https://www.trademe.co.nz/a/search?search_string=cooper%20helmet" target="_blank" rel="noopener">Trade Me<small>New Zealand</small></a>
   </div>
 </main>
 <script>
