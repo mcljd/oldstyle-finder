@@ -1,5 +1,5 @@
 {
-  "_comment": "Each search runs on every marketplace listed for it, newest listings first. eBay treats spaces as AND. 'located' limits a search to items physically in that country, which lets the Canadian searches be much broader. Budget: eBay allows 5,000 calls/day; this file is ~45 calls per run, ~1,100/day at hourly.",
+  "_comment": "Each search runs on every marketplace listed for it, newest listings first. eBay treats spaces as AND. 'located' limits a search to items physically in that country, which lets the Canadian and US searches be much broader. Budget: eBay allows 5,000 calls/day; this file is ~50 calls per run, ~1,200/day at hourly.",
   "searches": [
     {"q": "cooper sk100", "markets": ["EBAY_CA", "EBAY_US", "EBAY_IE", "EBAY_GB", "EBAY_AU", "EBAY_DE", "EBAY_FR", "EBAY_CH", "EBAY_AT", "EBAY_IT"]},
     {"q": "cooper sk 100", "markets": ["EBAY_CA", "EBAY_US", "EBAY_IE", "EBAY_GB", "EBAY_AU", "EBAY_DE", "EBAY_FR", "EBAY_CH", "EBAY_AT", "EBAY_IT"]},
@@ -14,7 +14,12 @@
     {"q": "cooper helmet", "markets": ["EBAY_CA"], "located": "CA"},
     {"q": "vintage hockey helmet", "markets": ["EBAY_CA"], "located": "CA"},
     {"q": "old hockey helmet", "markets": ["EBAY_CA"], "located": "CA"},
-    {"q": "casque hockey vintage", "markets": ["EBAY_CA"], "located": "CA"}
+    {"q": "casque hockey vintage", "markets": ["EBAY_CA"], "located": "CA"},
+    {"q": "cooper helmet hockey", "markets": ["EBAY_US"], "located": "US"},
+    {"q": "vintage hockey helmet", "markets": ["EBAY_US"], "located": "US"},
+    {"q": "old hockey helmet", "markets": ["EBAY_US"], "located": "US"},
+    {"q": "cooper hurling helmet", "markets": ["EBAY_CA"]},
+    {"q": "sk100 style helmet", "markets": ["EBAY_CA", "EBAY_US"]}
   ],
   "results_per_search": 50,
   "show_days": 3,

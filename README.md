@@ -8,9 +8,9 @@ newest listings first. Anything it has not seen before becomes a GitHub issue wi
 which GitHub emails to you. The current list is shown in a small web app (photos, prices,
 filters, a Hide button) that you can add to your phone's home screen, and in [FINDS.md](FINDS.md).
 
-Canada gets extra, broader searches limited to items physically located there ("cooper
-helmet", "vintage hockey helmet", "old hockey helmet", "casque hockey vintage"), because
-Canadian sellers often do not know or mention the model.
+Canada and the US get extra, broader searches limited to items physically located there
+("cooper helmet", "vintage hockey helmet", "old hockey helmet", "casque hockey vintage"),
+because sellers there often do not know or mention the model.
 
 Listings are sorted by title into three groups:
 
